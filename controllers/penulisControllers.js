@@ -13,30 +13,32 @@ async function register(req, res) {
         }
         // ngecek ada yang punya email gak
         const existingPenulis = await Penulis.findOne({
-            where: { email } 
+            where: { email }
         });
 
         if (existingPenulis) {
             return res.status(409).json({
-                message: "Email sudah terdaftar." });
+                message: "Email sudah terdaftar."
+            });
         }
 
         const hashedPassword = await bcrypt.hash(password, 10);
-        const Penulis = await Penulis.create({
+        const penulis = await Penulis.create({
             nama,
             email,
             password: hashedPassword
         });
+
         return res.status(201).json({
             message: "Registrasi berhasil.",
             data: {
-                id: Penulis.id, 
-                nama: Penulis.nama,
-                email: Penulis.email
-            },
+                id: penulis.id,
+                nama: penulis.nama,
+                email: penulis.email
+            }
         });
     } catch (error) {
-        return res.status(500).json({message: error.message});
+        return res.status(500).json({ message: error.message });
     }
 }
 
@@ -49,38 +51,41 @@ async function login(req, res) {
             });
         }
 
-        const penulis = await Penulis.findOne({ 
-            where: { email } 
+        const penulis = await Penulis.findOne({
+            where: { email }
         });
 
         if (!penulis) {
             return res.status(401).json({
-                message: "Email atau password salah." 
+                message: "Email atau password salah."
             });
         }
+
         const validPassword = await bcrypt.compare(password, penulis.password);
         if (!validPassword) {
             return res.status(401).json({
                 message: "Email atau password salah."
             });
         }
+
         const token = jwt.sign(
             {
-                id: penulis.id, 
+                id: penulis.id,
                 nama: penulis.nama,
                 email: penulis.email
             },
             process.env.JWT_SECRET,
             {
-                expiresIn: process.env.JWT_EXPIRES || "id"
-            },
+                expiresIn: process.env.JWT_EXPIRES || "1d"
+            }
         );
+
         return res.status(200).json({
-            message: "Login Berhasil.", 
+            message: "Login Berhasil.",
             token
         });
     } catch (error) {
-        return res.status(500).json({message: error.message});
+        return res.status(500).json({ message: error.message });
     }
 }
 
