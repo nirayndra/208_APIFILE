@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 
-const penulisController = require("../controllers/penulisConrollers");
+const penulisController = require("../controllers/penulisControllers");
 const komikController = require("../controllers/komikControllers");
 const genreController = require("../controllers/genreControllers");
 
