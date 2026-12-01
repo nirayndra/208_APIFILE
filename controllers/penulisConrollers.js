@@ -44,29 +44,44 @@ async function login(req, res) {
     try {
         const { email, password } = req.body;
         if (!email || !password) {
-            return res
-            .status(400)
-            .json({message: "Email dan password wajib diisi."});
+            return res.status(400).json({
+                message: "Email dan password wajib diisi."
+            });
         }
-        const user = await User.findOne({ where: { email } });
-        if (!user) {
-            return res.status(401).json({message: "Email atau password salah." });
+
+        const penulis = await Penulis.findOne({ 
+            where: { email } 
+        });
+
+        if (!penulis) {
+            return res.status(401).json({
+                message: "Email atau password salah." 
+            });
         }
-        const isMatch = await bcrypt.compare(password, user.password);
-        if (!isMatch) {
-            return res.status(401).json({message: "Email atau password salah." });
+        const validPassword = await bcrypt.compare(password, penulis.password);
+        if (!validPassword) {
+            return res.status(401).json({
+                message: "Email atau password salah."
+            });
         }
         const token = jwt.sign(
-            {id: user.id, email: user.email},
+            {
+                id: penulis.id, 
+                nama: penulis.nama,
+                email: penulis.email
+            },
             process.env.JWT_SECRET,
             {
-                expiresIn: process.env.JWT_EXPIRES
+                expiresIn: process.env.JWT_EXPIRES || "id"
             },
         );
-        return res.status(200).json({message: "Login Berhasil.", token});
+        return res.status(200).json({
+            message: "Login Berhasil.", 
+            token
+        });
     } catch (error) {
         return res.status(500).json({message: error.message});
     }
 }
 
-module.exports = { login, register };
+module.exports = { register, login };
