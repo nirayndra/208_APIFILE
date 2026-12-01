@@ -1,7 +1,7 @@
 const db = require('../models');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
-const User = db.Penulis;
+const Penulis = db.Penulis;
 
 async function register(req, res) {
     try {
